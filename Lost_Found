@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>School Lost & Found</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-red: #d32f2f;
+            --dark-red: #b71c1c;
+            --light-red: #ff6659;
+            --light-gray: #f5f5f5;
+            --dark-gray: #333;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--primary-red);
+            color: #333;
+            min-height: 100vh;
+            transition: background-color 0.3s;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+            color: white;
+        }
+        
+        header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        header p {
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto;
+            opacity: 0.9;
+        }
+        
+        .logo {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: white;
+        }
+        
+        /* Main content card */
+        .main-card {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            margin-bottom: 30px;
+        }
+        
+        /* Page system */
+        .page {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        /* Form styling */
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark-gray);
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            border-color: var(--primary-red);
+            outline: none;
+        }
+        
+        /* Button styling */
+        .btn {
+            display: inline-block;
+            padding: 14px 28px;
+            background-color: var(--primary-red);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        
+        .btn:hover {
+            background-color: var(--dark-red);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-large {
+            padding: 16px 40px;
+            font-size: 18px;
+        }
+        
+        .btn-block {
+            display: block;
+            width: 100%;
+        }
+        
+        /* Login page specific */
+        .login-form {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        .login-form h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--primary-red);
+        }
+        
+        /* Dashboard page */
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .welcome-message {
+            font-size: 1.5rem;
+            color: var(--dark-gray);
+        }
+        
+        .logout-btn {
+            background-color: #f0f0f0;
+            color: var(--dark-gray);
+        }
+        
+        .logout-btn:hover {
+            background-color: #ddd;
+        }
+        
+        .dashboard-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+        
+        .option-card {
+            background-color: var(--light-gray);
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+        
+        .option-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-red);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .option-icon {
+            font-size: 3rem;
+            color: var(--primary-red);
+            margin-bottom: 20px;
+        }
+        
+        .option-card h3 {
+            margin-bottom: 15px;
+            color: var(--dark-gray);
+        }
+        
+        /* Report page */
+        .report-form {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .photo-upload {
+            border: 2px dashed #ccc;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .photo-upload:hover {
+            border-color: var(--primary-red);
+            background-color: rgba(211, 47, 47, 0.05);
+        }
+        
+        .photo-preview {
+            max-width: 200px;
+            max-height: 200px;
+            margin: 20px auto;
+            display: none;
+        }
+        
+        .photo-preview img {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+        }
+        
+        /* AI Matching Simulation */
+        .ai-matching {
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 40px;
+            display: none;
+        }
+        
+        .ai-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .ai-icon {
+            font-size: 2rem;
+            color: var(--primary-red);
+            margin-right: 15px;
+        }
+        
+        .ai-message {
+            padding: 15px;
+            background-color: white;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary-red);
+            margin-bottom: 15px;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background-color: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        
+        .progress {
+            height: 100%;
+            background-color: var(--primary-red);
+            width: 0%;
+            transition: width 2s;
+        }
+        
+        /* Items grid */
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+        
+        .item-card {
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+        }
+        
+        .item-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .item-image {
+            height: 180px;
+            background-color: #eee;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: #aaa;
+        }
+        
+        .item-info {
+            padding: 20px;
+        }
+        
+        .item-status {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .status-lost {
+            background-color: #ffebee;
+            color: var(--primary-red);
+        }
+        
+        .status-found {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            color: white;
+            opacity: 0.8;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .main-card {
+                padding: 25px;
+            }
+            
+            .dashboard-options {
+                grid-template-columns: 1fr;
+            }
+            
+            header h1 {
+                font-size: 2.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-search"></i>
+            </div>
+            <h1>School Lost & Found</h1>
+            <p>Helping students recover lost items through AI-powered matching</p>
+        </header>
+        
+        <div class="main-card">
+            <!-- Login Page -->
+            <div id="login-page" class="page active">
+                <div class="login-form">
+                    <h2>Student Login</h2>
+                    <form id="loginForm">
+                        <div class="form-group">
+                            <label for="username">Username</label>
+                            <input type="text" id="username" placeholder="Enter your username" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="schoolId">School ID</label>
+                            <input type="text" id="schoolId" placeholder="Enter your school ID" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="matricule">Matricule Number</label>
+                            <input type="text" id="matricule" placeholder="Enter your matricule number" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="passsword">PASSWORD</label>
+                            <input type="password" name="password" id="password" value="" />
+                        </div>
+                        <button type="submit" class="btn btn-block btn-large">Submit</button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Dashboard Page -->
+            <div id="dashboard-page" class="page">
+                <div class="dashboard-header">
+                    <div class="welcome-message">
+                        Welcome, <span id="user-display">Student</span>!
+                    </div>
+                    <button id="logout-btn" class="btn logout-btn">Logout</button>
+                </div>
+                
+                <h2>What would you like to do today?</h2>
+                
+                <div class="dashboard-options">
+                    <div class="option-card" id="report-lost-btn">
+                        <div class="option-icon">
+                            <i class="fas fa-exclamation-circle"></i>
+                        </div>
+                        <h3>Report Lost Item</h3>
+                        <p>Report an item you've lost with description and photo</p>
+                    </div>
+                    
+                    <div class="option-card" id="report-found-btn">
+                        <div class="option-icon">
+                            <i class="fas fa-hand-holding-heart"></i>
+                        </div>
+                        <h3>Report Found Item</h3>
+                        <p>Report an item you've found to help return it to its owner</p>
+                    </div>
+                    
+                    <div class="option-card" id="browse-items-btn">
+                        <div class="option-icon">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <h3>Browse Lost & Found</h3>
+                        <p>Check lost and found items that have been reported</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Report Lost Item Page -->
+            <div id="report-lost-page" class="page">
+                <div class="dashboard-header">
+                    <h2>Report Lost Item</h2>
+                    <button id="back-to-dashboard" class="btn logout-btn">Back to Dashboard</button>
+                </div>
+                
+                <div class="report-form">
+                    <form id="lostItemForm">
+                        <div class="form-group">
+                            <label for="item-name">Item Name</label>
+                            <input type="text" id="item-name" placeholder="e.g., Calculus Textbook, Water Bottle, Earphones" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="item-category">Category</label>
+                            <select id="item-category" required>
+                                <option value="">Select a category</option>
+                                <option value="books">Books & Stationery</option>
+                                <option value="electronics">Electronics</option>
+                                <option value="clothing">Clothing & Accessories</option>
+                                <option value="id-cards">ID Cards & Documents</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="lost-location">Where did you lose it?</label>
+                            <input type="text" id="lost-location" placeholder="e.g., Science Building, Library, Cafeteria" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="lost-date">Date Lost</label>
+                            <input type="date" id="lost-date" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="item-description">Description</label>
+                            <textarea id="item-description" rows="4" placeholder="Provide a detailed description of your item (color, brand, distinguishing features, etc.)" required></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Upload Photo (Optional but recommended for AI matching)</label>
+                            <div class="photo-upload" id="photo-upload-area">
+                                <i class="fas fa-camera" style="font-size: 2rem; color: #aaa; margin-bottom: 15px;"></i>
+                                <p>Click to upload a photo of your item</p>
+                                <p style="font-size: 0.9rem; color: #777;">JPEG, PNG or GIF (Max 100MB)</p>
+                                <input type="file" id="item-photo" accept="image/*" style="display: none;">
+                            </div>
+                            <div class="photo-preview" id="photo-preview">
+                                <img src="" alt="Preview">
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-block btn-large">Report Lost Item</button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Report Found Item Page -->
+            <div id="report-found-page" class="page">
+                <div class="dashboard-header">
+                    <h2>Report Found Item</h2>
+                    <button id="back-to-dashboard2" class="btn logout-btn">Back to Dashboard</button>
+                </div>
+                
+                <div class="report-form">
+                    <form id="foundItemForm">
+                        <div class="form-group">
+                            <label for="found-item-name">Item Name (if known)</label>
+                            <input type="text" id="found-item-name" placeholder="e.g., Blue Backpack, Black Calculator">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="found-location">Where did you find it?</label>
+                            <input type="text" id="found-location" placeholder="e.g., Chemistry Lab, Main Hall, Sports Field" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="found-date">Date Found</label>
+                            <input type="date" id="found-date" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="found-description">Description</label>
+                            <textarea id="found-description" rows="4" placeholder="Describe the item you found in detail" required></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Upload Photo (Highly recommended for AI matching)</label>
+                            <div class="photo-upload" id="found-photo-upload-area">
+                                <i class="fas fa-camera" style="font-size: 2rem; color: #aaa; margin-bottom: 15px;"></i>
+                                <p>Click to upload a photo of the found item</p>
+                                <p style="font-size: 0.9rem; color: #777;">JPEG, PNG or GIF (Max 100MB)</p>
+                                <input type="file" id="found-item-photo" accept="image/*" style="display: none;">
+                            </div>
+                            <div class="photo-preview" id="found-photo-preview">
+                                <img src="" alt="Preview">
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-block btn-large">Report Found Item</button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Browse Items Page -->
+            <div id="browse-items-page" class="page">
+                <div class="dashboard-header">
+                    <h2>Lost & Found Items</h2>
+                    <button id="back-to-dashboard3" class="btn logout-btn">Back to Dashboard</button>
+                </div>
+                
+                <div class="ai-matching" id="ai-matching-section">
+                    <div class="ai-header">
+                        <div class="ai-icon">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <h3>AI Matching System</h3>
+                    </div>
+                    <div class="ai-message" id="ai-message">
+                        AI is analyzing items to find matches between lost and found reports...
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress" id="ai-progress"></div>
+                    </div>
+                    <div id="ai-result"></div>
+                </div>
+                
+                <div class="filters">
+                    <div class="form-group">
+                        <label for="filter-category">Filter by Category</label>
+                        <select id="filter-category">
+                            <option value="all">All Categories</option>
+                            <option value="books">Books & Stationery</option>
+                            <option value="electronics">Electronics</option>
+                            <option value="clothing">Clothing & Accessories</option>
+                            <option value="id-cards">ID Cards & Documents</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="items-grid" id="items-grid">
+                    <!-- Items will be dynamically added here -->
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>School Lost & Found System by Eugeno &copy; 2025 | Using AI to reunite students with their belongings
+            @2025 all right reserved</p>
+            <p style="margin-top: 10px; font-size: 0.9rem;">This is a demonstration system. In a real implementation, photos would be processed by AI matching algorithms.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Current user data
+        let currentUser = null;
+        let lostItems = [];
+        let foundItems = [];
+        
+        // Sample data for demonstration
+        const sampleLostItems = [
+            { id: 1, name: "Calculus Textbook", category: "books", location: "Library", date: "2025-10-15", description: "Red cover with 'Calculus: Early Transcendentals' title, has notes in margins", status: "lost", photo: null },
+            { id: 2, name: "Black Water Bottle", category: "other", location: "Gym", date: "2025-10-18", description: "Hydro Flask, 32 oz, matte black with a small dent on the bottom", status: "lost", photo: null },
+            { id: 3, name: "Wireless Earphones", category: "electronics", location: "Science Building", date: "2025-10-20", description: "White Samsung Galaxy Buds in a black case", status: "lost", photo: null }
+        ];
+        
+        const sampleFoundItems = [
+            { id: 1, name: "Blue Backpack", category: "other", location: "Cafeteria", date: "2025-10-19", description: "Navy blue Jansport backpack with a chemistry notebook inside", status: "found", photo: null },
+            { id: 2, name: "Student ID Card", category: "id-cards", location: "Main Hall", date: "2025-10-21", description: "ID for Jane Smith, Computer Science Department", status: "found", photo: null }
+        ];
+        
+        // Initialize with sample data
+        lostItems = [...sampleLostItems];
+        foundItems = [...sampleFoundItems];
+        
+        // DOM Elements
+        const loginPage = document.getElementById('login-page');
+        const dashboardPage = document.getElementById('dashboard-page');
+        const reportLostPage = document.getElementById('report-lost-page');
+        const reportFoundPage = document.getElementById('report-found-page');
+        const browseItemsPage = document.getElementById('browse-items-page');
+        
+        const loginForm = document.getElementById('loginForm');
+        const logoutBtn = document.getElementById('logout-btn');
+        const userDisplay = document.getElementById('user-display');
+        
+        const reportLostBtn = document.getElementById('report-lost-btn');
+        const reportFoundBtn = document.getElementById('report-found-btn');
+        const browseItemsBtn = document.getElementById('browse-items-btn');
+        
+        const backToDashboardBtns = document.querySelectorAll('[id^="back-to-dashboard"]');
+        
+        const lostItemForm = document.getElementById('lostItemForm');
+        const foundItemForm = document.getElementById('foundItemForm');
+        
+        const photoUploadArea = document.getElementById('photo-upload-area');
+        const photoPreview = document.getElementById('photo-preview');
+        const itemPhotoInput = document.getElementById('item-photo');
+        
+        const foundPhotoUploadArea = document.getElementById('found-photo-upload-area');
+        const foundPhotoPreview = document.getElementById('found-photo-preview');
+        const foundItemPhotoInput = document.getElementById('found-item-photo');
+        
+        const aiMatchingSection = document.getElementById('ai-matching-section');
+        const aiMessage = document.getElementById('ai-message');
+        const aiProgress = document.getElementById('ai-progress');
+        const aiResult = document.getElementById('ai-result');
+        
+        const itemsGrid = document.getElementById('items-grid');
+        const filterCategory = document.getElementById('filter-category');
+        
+        // Set today's date as default for date inputs
+        document.getElementById('lost-date').valueAsDate = new Date();
+        document.getElementById('found-date').valueAsDate = new Date();
+        
+        // Event Listeners
+        loginForm.addEventListener('submit', handleLogin);
+        logoutBtn.addEventListener('click', handleLogout);
+        
+        reportLostBtn.addEventListener('click', () => showPage('report-lost-page'));
+        reportFoundBtn.addEventListener('click', () => showPage('report-found-page'));
+        browseItemsBtn.addEventListener('click', () => {
+            showPage('browse-items-page');
+            displayItems();
+            // Simulate AI matching when browsing items
+            simulateAIMatching();
+        });
+        
+        backToDashboardBtns.forEach(btn => {
+            btn.addEventListener('click', () => showPage('dashboard-page'));
+        });
+        
+        lostItemForm.addEventListener('submit', handleLostItemReport);
+        foundItemForm.addEventListener('submit', handleFoundItemReport);
+        
+        // Photo upload functionality for lost items
+        photoUploadArea.addEventListener('click', () => itemPhotoInput.click());
+        itemPhotoInput.addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    photoPreview.innerHTML = `<img src="${e.target.result}" alt="Preview">`;
+                    photoPreview.style.display = 'block';
+                }
+                reader.readAsDataURL(this.files[0]);
+            }
+        });
+        
+        // Photo upload functionality for found items
+        foundPhotoUploadArea.addEventListener('click', () => foundItemPhotoInput.click());
+        foundItemPhotoInput.addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    foundPhotoPreview.innerHTML = `<img src="${e.target.result}" alt="Preview">`;
+                    foundPhotoPreview.style.display = 'block';
+                }
+                reader.readAsDataURL(this.files[0]);
+            }
+        });
+        
+        // Filter items by category
+        filterCategory.addEventListener('change', displayItems);
+        
+        // Functions
+        function handleLogin(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const schoolId = document.getElementById('schoolId').value;
+            const matricule = document.getElementById('matricule').value;
+            
+            // In a real app, we would validate credentials with a server
+            // For this demo, we'll just store the username
+            currentUser = username;
+            userDisplay.textContent = username;
+            
+            showPage('dashboard-page');
+            
+            // Reset form
+            loginForm.reset();
+        }
+        
+        function handleLogout() {
+            currentUser = null;
+            showPage('login-page');
+        }
+        
+        function showPage(pageId) {
+            // Hide all pages
+            loginPage.classList.remove('active');
+            dashboardPage.classList.remove('active');
+            reportLostPage.classList.remove('active');
+            reportFoundPage.classList.remove('active');
+            browseItemsPage.classList.remove('active');
+            
+            // Show the requested page
+            document.getElementById(pageId).classList.add('active');
+        }
+        
+        function handleLostItemReport(e) {
+            e.preventDefault();
+            
+            const itemName = document.getElementById('item-name').value;
+            const itemCategory = document.getElementById('item-category').value;
+            const lostLocation = document.getElementById('lost-location').value;
+            const lostDate = document.getElementById('lost-date').value;
+            const itemDescription = document.getElementById('item-description').value;
+            
+            // Create a new lost item object
+            const newItem = {
+                id: lostItems.length + 1,
+                name: itemName,
+                category: itemCategory,
+                location: lostLocation,
+                date: lostDate,
+                description: itemDescription,
+                status: 'lost',
+                reportedBy: currentUser,
+                photo: itemPhotoInput.files.length > 0 ? 'uploaded' : null
+            };
+            
+            // Add to lost items array
+            lostItems.push(newItem);
+            
+            // Show success message
+            alert(`Thank you! Your lost "${itemName}" has been reported. Our AI system will notify you if a match is found.`);
+            
+            // Reset form
+            lostItemForm.reset();
+            photoPreview.style.display = 'none';
+            photoPreview.innerHTML = '';
+            
+            // Go back to dashboard
+            showPage('dashboard-page');
+        }
+        
+        function handleFoundItemReport(e) {
+            e.preventDefault();
+            
+            const itemName = document.getElementById('found-item-name').value || "Unknown Item";
+            const foundLocation = document.getElementById('found-location').value;
+            const foundDate = document.getElementById('found-date').value;
+            const foundDescription = document.getElementById('found-description').value;
+            
+            // Create a new found item object
+            const newItem = {
+                id: foundItems.length + 1,
+                name: itemName,
+                category: "other", // In a real app, we would categorize this
+                location: foundLocation,
+                date: foundDate,
+                description: foundDescription,
+                status: 'found',
+                reportedBy: currentUser,
+                photo: foundItemPhotoInput.files.length > 0 ? 'uploaded' : null
+            };
+            
+            // Add to found items array
+            foundItems.push(newItem);
+            
+            // Show success message
+            alert(`Thank you for reporting the found item! Our AI system will check if it matches any lost items.`);
+            
+            // Reset form
+            foundItemForm.reset();
+            foundPhotoPreview.style.display = 'none';
+            foundPhotoPreview.innerHTML = '';
+            
+            // Go back to dashboard
+            showPage('dashboard-page');
+        }
+        
+        function displayItems() {
+            const category = filterCategory.value;
+            
+            // Clear current items
+            itemsGrid.innerHTML = '';
+            
+            // Combine lost and found items
+            const allItems = [...lostItems, ...foundItems];
+            
+            // Filter by category if needed
+            const filteredItems = category === 'all' 
+                ? allItems 
+                : allItems.filter(item => item.category === category);
+            
+            // Sort by date (newest first)
+            filteredItems.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            // Display each item
+            filteredItems.forEach(item => {
+                const itemCard = document.createElement('div');
+                itemCard.className = 'item-card';
+                
+                // Determine icon based on category
+                let icon = 'fas fa-question-circle';
+                if (item.category === 'books') icon = 'fas fa-book';
+                else if (item.category === 'electronics') icon = 'fas fa-laptop';
+                else if (item.category === 'clothing') icon = 'fas fa-tshirt';
+                else if (item.category === 'id-cards') icon = 'fas fa-id-card';
+                
+                // Format date
+                const dateObj = new Date(item.date);
+                const formattedDate = dateObj.toLocaleDateString('en-US', { 
+                    year: 'numeric', 
+                    month: 'short', 
+                    day: 'numeric' 
+                });
+                
+                itemCard.innerHTML = `
+                    <div class="item-image">
+                        <i class="${icon}"></i>
+                    </div>
+                    <div class="item-info">
+                        <span class="item-status ${item.status === 'lost' ? 'status-lost' : 'status-found'}">
+                            ${item.status === 'lost' ? 'LOST' : 'FOUND'}
+                        </span>
+                        <h3>${item.name}</h3>
+                        <p><strong>Location:</strong> ${item.location}</p>
+                        <p><strong>Date:</strong> ${formattedDate}</p>
+                        <p>${item.description.substring(0, 80)}${item.description.length > 80 ? '...' : ''}</p>
+                        ${item.reportedBy ? `<p style="margin-top: 10px; font-size: 0.9rem;"><strong>Reported by:</strong> ${item.reportedBy}</p>` : ''}
+                    </div>
+                `;
+                
+                itemsGrid.appendChild(itemCard);
+            });
+            
+            // If no items found
+            if (filteredItems.length === 0) {
+                itemsGrid.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 40px;">
+                        <i class="fas fa-search" style="font-size: 3rem; color: #ccc; margin-bottom: 20px;"></i>
+                        <h3>No items found</h3>
+                        <p>Try changing your filter or report a new item</p>
+                    </div>
+                `;
+            }
+        }
+        
+        function simulateAIMatching() {
+            // Show AI matching section
+            aiMatchingSection.style.display = 'block';
+            aiMessage.textContent = "AI is analyzing items to find matches between lost and found reports...";
+            aiProgress.style.width = "0%";
+            aiResult.innerHTML = '';
+            
+            // Simulate AI processing with a progress bar
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 10;
+                aiProgress.style.width = `${progress}%`;
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    
+                    // Check for potential matches
+                    const matches = findPotentialMatches();
+                    
+                    if (matches.length > 0) {
+                        aiMessage.textContent = `AI found ${matches.length} potential match${matches.length > 1 ? 'es' : ''}!`;
+                        
+                        let matchesHTML = '<h4>Potential Matches:</h4>';
+                        matches.forEach(match => {
+                            matchesHTML += `
+                                <div class="ai-message" style="margin-top: 10px;">
+                                    <strong>${match.lost.name}</strong> (lost in ${match.lost.location}) 
+                                    might match with <strong>${match.found.name}</strong> (found in ${match.found.location})
+                                    <p style="margin-top: 5px; font-size: 0.9rem;">
+                                        <button class="btn" style="padding: 5px 10px; font-size: 0.8rem; margin-top: 5px;" onclick="flagItemAsReturned(${match.lost.id}, ${match.found.id})">
+                                            Flag as Returned
+                                        </button>
+                                    </p>
+                                </div>
+                            `;
+                        });
+                        
+                        aiResult.innerHTML = matchesHTML;
+                    } else {
+                        aiMessage.textContent = "AI completed analysis. No matches found at this time.";
+                    }
+                    
+                    // Simulate notification to administrators
+                    setTimeout(() => {
+                        if (matches.length > 0) {
+                            console.log(`Notification sent to administrators: ${matches.length} potential match(es) found`);
+                        }
+                    }, 500);
+                }
+            }, 200);
+        }
+        
+        function findPotentialMatches() {
+            const matches = [];
+            
+            // Simple matching algorithm for demonstration
+            // In a real system, this would use image recognition and NLP
+            lostItems.forEach(lostItem => {
+                foundItems.forEach(foundItem => {
+                    // Check if items are in similar locations
+                    const locationMatch = lostItem.location.toLowerCase().includes(foundItem.location.toLowerCase()) ||
+                                         foundItem.location.toLowerCase().includes(lostItem.location.toLowerCase());
+                    
+                    // Check if descriptions have common keywords
+                    const lostWords = lostItem.description.toLowerCase().split(' ');
+                    const foundWords = foundItem.description.toLowerCase().split(' ');
+                    const commonWords = lostWords.filter(word => 
+                        word.length > 3 && foundWords.includes(word)
+                    );
+                    
+                    // If there's at least one common keyword or location match, consider it a potential match
+                    if ((commonWords.length > 0 || locationMatch) && lostItem.name.toLowerCase() === foundItem.name.toLowerCase()) {
+                        matches.push({ lost: lostItem, found: foundItem });
+                    }
+                });
+            });
+            
+            return matches;
+        }
+        
+        // Function to flag items as returned (simulated)
+        function flagItemAsReturned(lostId, foundId) {
+            // In a real system, this would update the database
+            alert(`Items flagged as returned! The owners will be notified.`);
+            
+            // Remove items from display (simulating removal from active lists)
+            lostItems = lostItems.filter(item => item.id !== lostId);
+            foundItems = foundItems.filter(item => item.id !== foundId);
+            
+            // Refresh the display
+            displayItems();
+            
+            // Update AI message
+            aiMessage.textContent = "Match confirmed! Items have been flagged as returned.";
+            aiResult.innerHTML = '<div class="ai-message">Administrators and the item owner have been notified of the return.</div>';
+        }
+    </script>
+</body>
+</html>
